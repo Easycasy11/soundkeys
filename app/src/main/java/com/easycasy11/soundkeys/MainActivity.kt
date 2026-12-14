@@ -44,6 +44,15 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent != null) setIntent(intent)
+        if (intent?.getBooleanExtra(EXTRA_OPEN_PANEL, false) == true) {
+            Prefs.setWantService(this, true)
+            if (Settings.canDrawOverlays(this)) startOverlayService(OverlayService.ACTION_SHOW_PANEL)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         build()

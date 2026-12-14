@@ -38,6 +38,10 @@ class MainActivity : Activity() {
             Prefs.setWantService(this, true)
             if (Settings.canDrawOverlays(this)) startOverlayService(null)
         }
+        if (intent?.getBooleanExtra(EXTRA_OPEN_PANEL, false) == true) {
+            Prefs.setWantService(this, true)
+            if (Settings.canDrawOverlays(this)) startOverlayService(OverlayService.ACTION_SHOW_PANEL)
+        }
     }
 
     override fun onResume() {
@@ -441,5 +445,6 @@ class MainActivity : Activity() {
 
     companion object {
         const val EXTRA_AUTOSTART = "autostart"
+        const val EXTRA_OPEN_PANEL = "openpanel"
     }
 }

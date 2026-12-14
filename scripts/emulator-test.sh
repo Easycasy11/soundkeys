@@ -60,7 +60,15 @@ panel_open() {
   grep -q "كتم" /tmp/ui.xml
 }
 
-echo "== tap the floating button =="
+echo "== open the volume panel =="
+adb shell am start -n "$PKG/.MainActivity" --ez openpanel true
+sleep 4
+adb exec-out screencap -p > screenshots/03-volume-panel.png
+adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+adb shell cat /sdcard/ui.xml > screenshots/ui-after-panel.xml 2>/dev/null || true
+grep -o "كتم" screenshots/ui-after-panel.xml | head -1 || echo "panel text not found in ui dump"
+
+echo "== tap the floating button (fallback) =="
 adb shell input tap "$CX" "$CY"
 sleep 3
 if panel_open; then

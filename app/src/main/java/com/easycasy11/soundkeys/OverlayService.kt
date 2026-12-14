@@ -39,6 +39,7 @@ class OverlayService : Service() {
         const val NOTIF_ID = 41
         const val ACTION_STOP = "com.easycasy11.soundkeys.action.STOP"
         const val ACTION_REFRESH = "com.easycasy11.soundkeys.action.REFRESH"
+        const val ACTION_SHOW_PANEL = "com.easycasy11.soundkeys.action.SHOW_PANEL"
 
         fun intent(context: Context): Intent = Intent(context, OverlayService::class.java)
     }
@@ -86,6 +87,7 @@ class OverlayService : Service() {
             removePanel()
         }
         if (buttonView == null) addButton()
+        if (action == ACTION_SHOW_PANEL && panelView == null) showPanel()
         return START_STICKY
     }
 

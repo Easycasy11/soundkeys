@@ -97,53 +97,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
-            set -e
-            mkdir -p screenshots
-            adb wait-for-device
-            adb shell settings put global window_animation_scale 0
-            adb shell settings put global transition_animation_scale 0
-            adb shell settings put global animator_duration_scale 0
-
-            adb install -r apk/app-debug.apk
-            adb shell pm list packages | grep soundkeys
-
-            # Grant the overlay permission and the notification permission the app asks for.
-            adb shell appops set com.easycasy11.soundkeys SYSTEM_ALERT_WINDOW allow
-            adb shell pm grant com.easycasy11.soundkeys android.permission.POST_NOTIFICATIONS || true
-
-            adb logcat -c
-            adb shell am start -n com.easycasy11.soundkeys/.MainActivity --ez autostart true
-            sleep 8
-            adb exec-out screencap -p > screenshots/01-settings.png
-
-            # Back to the home screen: the floating button should stay on top.
-            adb shell input keyevent KEYCODE_HOME
-            sleep 4
-            adb exec-out screencap -p > screenshots/02-floating-button.png
-
-            # Tap the floating button to open the volume panel.
-            SIZE=$(adb shell wm size | awk -F': ' '{print $2}' | tr -d '\r')
-            W=${SIZE%x*}
-            H=${SIZE#*x}
-            DENS=$(adb shell wm density | awk -F': ' '{print $2}' | tr -d '\r')
-            eval "$(awk -v W="$W" -v H="$H" -v DENS="$DENS" 'BEGIN { d=DENS/160; b=int(56*d); m=int(6*d); printf "CX=%d CY=%d", W-m-int(b/2), int((H-b)*0.55)+int(b/2) }')"
-            echo "screen ${W}x${H} density ${DENS} -> tap $CX,$CY"
-            adb shell input tap $CX $CY
-            sleep 3
-            adb exec-out screencap -p > screenshots/03-volume-panel.png
-
-            adb shell dumpsys activity services com.easycasy11.soundkeys > screenshots/service-state.txt || true
-            adb logcat -d > logcat.txt
-
-            echo "----- crash check -----"
-            if grep -q "FATAL EXCEPTION" logcat.txt; then
-              echo "CRASH FOUND:"
-              grep -A 30 "FATAL EXCEPTION" logcat.txt
-              exit 1
-            fi
-            echo "no fatal exception in logcat"
-            grep -E "soundkeys" logcat.txt | tail -30 || true
-            ls -l screenshots
+            bash scripts/emulator-test.sh
 
       - name: Keep screenshots and the log
         if: always()

@@ -1,0 +1,15 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{150cbaa u0 com.easycasy11.soundkeys/.OverlayService}
+    intent={cmp=com.easycasy11.soundkeys/.OverlayService}
+    packageName=com.easycasy11.soundkeys
+    processName=com.easycasy11.soundkeys
+    baseDir=/data/app/~~cqfvnYf59RI8Om29_cD3rw==/com.easycasy11.soundkeys-UKrV6YLSZWSP-E5nELzZgA==/base.apk
+    dataDir=/data/user/0/com.easycasy11.soundkeys
+    app=ProcessRecord{f56be3 2129:com.easycasy11.soundkeys/u0a130}
+    allowWhileInUsePermissionInFgs=true
+    recentCallingPackage=com.easycasy11.soundkeys
+    isForeground=true foregroundId=41 foregroundNoti=Notification(channel=floating_button shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 actions=1 vis=PRIVATE)
+    createTime=-15s490ms startingBgTimeout=--
+    lastActivity=-15s490ms restartTime=-15s490ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1

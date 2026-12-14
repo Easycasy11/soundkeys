@@ -33,23 +33,26 @@ adb shell input keyevent KEYCODE_HOME
 sleep 4
 adb exec-out screencap -p > screenshots/02-floating-button.png
 
-echo "== screen geometry =="
-adb shell wm size
-adb shell wm density
-SIZE_LINE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: *//p' | head -1)
-W=${SIZE_LINE%x*}
-H=${SIZE_LINE#*x}
-DENS=$(adb shell wm density | tr -d '\r' | sed -n 's/.*: *//p' | head -1)
-echo "parsed W=$W H=$H density=$DENS"
-case "$W" in ''|*[!0-9]*) W=1080 ;; esac
-case "$H" in ''|*[!0-9]*) H=2280 ;; esac
-case "$DENS" in ''|*[!0-9]*) DENS=440 ;; esac
-
-BTN=$(( DENS * 56 / 160 ))
-MARG=$(( DENS * 6 / 160 ))
-CX=$(( W - MARG - BTN / 2 ))
-CY=$(( (H - BTN) * 55 / 100 + BTN / 2 ))
-echo "tap point: $CX,$CY (button ${BTN}px, margin ${MARG}px)"
+echo "== find the floating button window =="
+adb shell dumpsys window windows | tr -d '\r' > /tmp/windows.txt || true
+FRAME=$(grep -A 12 "com.easycasy11.soundkeys" /tmp/windows.txt | grep -m1 -oE "mFrame=\[-?[0-9]+,-?[0-9]+\]\[-?[0-9]+,-?[0-9]+\]")
+echo "button window frame: $FRAME"
+NUMS=$(echo "$FRAME" | grep -oE -- "-?[0-9]+" | tr '\n' ' ')
+set -- $NUMS
+CX=0; CY=0
+if [ "$#" -ge 4 ]; then
+  CX=$(( ($1 + $3) / 2 ))
+  CY=$(( ($2 + $4) / 2 ))
+fi
+if [ "$CX" -le 0 ] || [ "$CY" -le 0 ]; then
+  SIZE_LINE=$(adb shell wm size | tr -d '\r' | sed -n 's/.*: *//p' | head -1)
+  W=${SIZE_LINE%x*}; H=${SIZE_LINE#*x}
+  case "$W" in ''|*[!0-9]*) W=1080 ;; esac
+  case "$H" in ''|*[!0-9]*) H=2280 ;; esac
+  CX=$(( W - 60 )); CY=$(( H * 55 / 100 ))
+  echo "falling back to $CX,$CY"
+fi
+echo "tap point: $CX,$CY"
 
 panel_open() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || return 1
@@ -64,7 +67,7 @@ if panel_open; then
   echo "panel opened on the first tap"
 else
   echo "panel not seen yet, tapping once more a little lower"
-  adb shell input tap "$CX" "$(( CY + BTN ))"
+  adb shell input tap "$CX" "$CY"
   sleep 3
   if panel_open; then
     echo "panel opened on the second tap"
